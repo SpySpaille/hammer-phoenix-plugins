@@ -1,0 +1,7 @@
+{
+  "repo": "SpySpaille/hammer-phoenix-plugins",
+  "commit": "231341809b83f3720996e33599f16fd120d0201b",
+  "dir": "examples/compact-material",
+  "version": "1.0.0",
+  "permissions": ["ui.material", "map.edit"]
+}
