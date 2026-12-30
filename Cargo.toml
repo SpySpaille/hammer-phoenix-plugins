@@ -1,0 +1,5 @@
+# So that `hpx_plugin = { git = "..." }` finds the SDK.
+[workspace]
+resolver = "3"
+members = ["sdk/hpx_plugin"]
+exclude = ["examples"]

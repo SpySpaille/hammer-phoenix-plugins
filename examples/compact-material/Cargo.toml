@@ -1,0 +1,19 @@
+[package]
+name = "compact-material"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# In your own repository: hpx_plugin = { git = "https://github.com/SpySpaille/hammer-phoenix-plugins" }
+hpx_plugin = { path = "../../sdk/hpx_plugin" }
+
+[workspace]
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

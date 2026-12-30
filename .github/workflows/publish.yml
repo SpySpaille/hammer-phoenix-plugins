@@ -1,0 +1,53 @@
+# Builds the versions that have no release, then signs the index. Daily: the download counts.
+name: publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: publish
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.pending.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pending
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: echo "ids=$(python3 tools/catalogue.py pending)" >> "$GITHUB_OUTPUT"
+  # Runs the authors' code: one job each, read-only, without secrets or cache.
+  build:
+    needs: plan
+    if: needs.plan.outputs.ids != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: rustup target add wasm32-unknown-unknown
+      - run: python3 tools/catalogue.py build "$ID" "out/$ID"
+        env: { ID: "${{ matrix.id }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.id }}", path: "out/${{ matrix.id }}" }
+  publish:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - run: pip install --quiet cryptography==50.0.1
+      - run: python3 tools/catalogue.py publish artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HPX_PLUGINS_KEY: ${{ secrets.HPX_PLUGINS_KEY }}
