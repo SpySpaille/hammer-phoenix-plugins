@@ -1,7 +1,7 @@
 {
   "id": "compact-material",
   "name": "Compact material tool",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Hammer Phoenix",
   "description": "The Material tool window without the rarely used fields, with one-click scales and the recent materials.",
   "api": 1,
